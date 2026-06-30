@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide Copenhague — Baptême</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root{
+    --paper:#F3EEE6;
+    --ink:#1F2A2E;
+    --slate:#5A6B6E;
+    --sea:#2E5E63;
+    --sea-deep:#1E4448;
+    --rust:#C0593B;
+    --amber:#D89A4E;
+    --line:#D9D0C2;
+    --card:#FBF8F2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:72px 24px 0;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;inset:0;
+    background:radial-gradient(120% 90% at 50% -20%, rgba(46,94,99,.10), transparent 60%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--sea);font-weight:600;margin-bottom:22px;
+  }
+  .hero h1{
+    font-family:'Fraunces',serif;font-weight:500;
+    font-size:clamp(2.7rem,7vw,4.6rem);line-height:1.02;letter-spacing:-.015em;
+  }
+  .hero h1 em{font-style:italic;color:var(--sea-deep)}
+  .hero .sub{margin:26px auto 0;max-width:540px;color:var(--slate);font-size:1.05rem}
+  /* hero illustration: skyline of CPH */
+  .skyline{display:block;width:100%;max-width:760px;margin:40px auto -2px;height:auto}
+
+  /* ---------- OVERVIEW MAP ---------- */
+  .overview{padding:46px 0 8px}
+  .overview h2{
+    font-family:'Fraunces',serif;font-weight:500;font-size:1.5rem;
+    letter-spacing:-.01em;margin-bottom:6px;text-align:center;
+  }
+  .overview p.lede{text-align:center;color:var(--slate);font-size:.95rem;margin-bottom:22px}
+  #map-overview{
+    height:440px;border-radius:18px;border:1px solid var(--line);
+    box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+
+  /* ---------- RECO BANNER ---------- */
+  .reco{
+    background:var(--sea-deep);color:#EDE6D8;border-radius:18px;
+    padding:26px 30px;margin:40px 0 12px;
+    display:flex;gap:18px;align-items:flex-start;
+  }
+  .reco .pin{font-size:1.5rem;line-height:1.2;flex-shrink:0}
+  .reco h2{font-family:'Fraunces',serif;font-weight:500;font-size:1.25rem;margin-bottom:4px;color:#fff;letter-spacing:-.01em}
+  .reco p{color:#C7D3CF;font-size:.97rem;margin:0}
+  .reco strong{color:var(--amber);font-weight:600}
+
+  /* ---------- QUARTIER ---------- */
+  .hood{border-top:1px solid var(--line);padding:54px 0}
+  .hood-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .hood-num{font-family:'Fraunces',serif;font-style:italic;font-size:1.05rem;color:var(--rust);font-weight:500}
+  .hood h2{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.9rem,4.5vw,2.6rem);letter-spacing:-.015em;line-height:1.05}
+  .hood .tag{
+    font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--slate);
+    font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  }
+  .hood.is-pick .tag{background:var(--amber);border-color:var(--amber);color:#3a2a12}
+
+  /* illustration band per hood */
+  .hood-illu{
+    display:block;width:100%;height:120px;margin:22px 0 4px;
+    border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  }
+  .hood-illu svg{display:block;width:100%;height:100%}
+
+  .vibe{margin:18px 0 4px;max-width:640px;color:var(--ink);font-size:1.04rem}
+  .vibe .lead{color:var(--sea);font-weight:600}
+
+  .corner{
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--sea);
+    border-radius:0 12px 12px 0;padding:18px 22px;margin:24px 0 26px;max-width:680px;
+  }
+  .corner .label{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sea);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+  .corner p{font-size:.98rem;color:var(--ink)}
+  .corner strong{font-weight:600;color:var(--sea-deep)}
+
+  /* encart Airbnb par quartier */
+  .bnb{
+    background:#FBF5EE;border:1px solid var(--line);border-left:3px solid var(--rust);
+    border-radius:0 12px 12px 0;padding:16px 20px;margin:22px 0 0;max-width:680px;
+  }
+  .bnb .label{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+  .bnb p{font-size:.94rem;color:var(--ink);margin:0}
+  .bnb strong{font-weight:600;color:var(--ink)}
+  .bnb .range{
+    display:inline-block;margin-top:9px;font-size:.86rem;color:var(--sea-deep);
+    background:#EFE7DA;border-radius:8px;padding:4px 10px;font-weight:500;
+  }
+
+  /* mini-map per hood */
+  .hood-map{height:300px;border-radius:14px;border:1px solid var(--line);margin:0 0 28px}
+  .legend{
+    display:flex;gap:18px;flex-wrap:wrap;margin:-16px 0 24px;font-size:.82rem;color:var(--slate)
+  }
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .dot.poi{background:var(--sea)}
+  .dot.hotel{background:var(--rust)}
+
+  /* logements */
+  .stays{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+  .stay{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .stay .price{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+  .stay.budget .price{color:var(--sea)}
+  .stay.mid .price{color:var(--amber)}
+  .stay.high .price{color:var(--rust)}
+  .stay .name{font-family:'Fraunces',serif;font-size:1.18rem;font-weight:500;line-height:1.2;letter-spacing:-.01em}
+  .stay .desc{font-size:.9rem;color:var(--slate)}
+  .stay .price{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stay .euro{letter-spacing:.05em;opacity:.55;font-weight:600}
+  .stay .euro .off{opacity:.3}
+  .stay .ppn{
+    margin-top:auto;font-size:.78rem;font-weight:500;color:var(--sea-deep);
+    background:#EFE7DA;border-radius:7px;padding:3px 9px;align-self:flex-start;
+  }
+
+  /* ---------- AIRBNB ---------- */
+  .airbnb{border-top:1px solid var(--line);margin-top:10px;padding:54px 0 20px}
+  .airbnb h2{font-family:'Fraunces',serif;font-weight:500;font-size:1.7rem;letter-spacing:-.01em;margin-bottom:14px}
+  .airbnb p{max-width:660px;color:var(--ink);font-size:1.02rem}
+  .airbnb strong{color:var(--sea-deep);font-weight:600}
+
+  /* ---------- FOOTER ---------- */
+  footer{text-align:center;padding:56px 24px 72px;color:var(--slate)}
+  footer .heart{color:var(--rust);font-style:normal}
+  footer .small{font-size:.85rem;margin-top:8px;opacity:.8}
+
+  /* leaflet popups */
+  .leaflet-popup-content-wrapper{border-radius:10px;font-family:'Inter',sans-serif}
+  .leaflet-popup-content{margin:12px 14px;font-size:.86rem;line-height:1.45}
+  .leaflet-popup-content b{font-family:'Fraunces',serif;font-weight:600;font-size:.95rem}
+  .pop-kind{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .pop-kind.poi{color:var(--sea)}
+  .pop-kind.hotel{color:var(--rust)}
+
+  @media(max-width:680px){
+    .stays{grid-template-columns:1fr}
+    .reco{flex-direction:column;gap:10px}
+    .hero{padding:56px 24px 0}
+    #map-overview{height:360px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">København · Fin août</div>
+  <h1>Où poser ses valises<br>pour le <em>baptême</em></h1>
+  <p class="sub">Un petit guide des quartiers de Copenhague : la vibe de chacun, le coin qu'on vous conseille, les logements par budget — et une carte pour tout situer.</p>
+  <!-- HERO SKYLINE ILLUSTRATION -->
+  <svg class="skyline" viewBox="0 0 760 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- water -->
+    <rect x="0" y="132" width="760" height="18" fill="#2E5E63" opacity=".14"/>
+    <path d="M0 134 q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#2E5E63" stroke-width="1.5" opacity=".3"/>
+    <!-- Nyhavn colored houses -->
+    <g>
+      <rect x="70" y="78" width="26" height="56" fill="#C0593B"/>
+      <rect x="96" y="70" width="26" height="64" fill="#D89A4E"/>
+      <rect x="122" y="82" width="26" height="52" fill="#2E5E63"/>
+      <rect x="148" y="74" width="26" height="60" fill="#7A8B6F"/>
+      <rect x="174" y="80" width="26" height="54" fill="#C0593B" opacity=".8"/>
+      <!-- roofs -->
+      <path d="M70 78 l13 -12 l13 12 z" fill="#1E4448" opacity=".7"/>
+      <path d="M96 70 l13 -12 l13 12 z" fill="#1E4448" opacity=".7"/>
+      <path d="M122 82 l13 -12 l13 12 z" fill="#1E4448" opacity=".7"/>
+      <path d="M148 74 l13 -12 l13 12 z" fill="#1E4448" opacity=".7"/>
+      <path d="M174 80 l13 -12 l13 12 z" fill="#1E4448" opacity=".7"/>
+    </g>
+    <!-- Marble Church dome -->
+    <g transform="translate(300,0)">
+      <rect x="0" y="96" width="64" height="38" fill="#1F2A2E" opacity=".08"/>
+      <path d="M8 96 a24 30 0 0 1 48 0 z" fill="#2E5E63" opacity=".75"/>
+      <rect x="30" y="40" width="4" height="20" fill="#1E4448"/>
+      <circle cx="32" cy="38" r="3" fill="#D89A4E"/>
+      <rect x="6" y="96" width="6" height="38" fill="#1E4448" opacity=".25"/>
+      <rect x="52" y="96" width="6" height="38" fill="#1E4448" opacity=".25"/>
+    </g>
+    <!-- spires (Børsen-style twisted spire + town hall) -->
+    <g transform="translate(430,0)">
+      <rect x="14" y="60" width="14" height="74" fill="#1E4448" opacity=".55"/>
+      <path d="M14 60 l7 -42 l7 42 z" fill="#2E5E63"/>
+      <circle cx="21" cy="18" r="2.5" fill="#D89A4E"/>
+    </g>
+    <g transform="translate(500,0)">
+      <rect x="0" y="86" width="40" height="48" fill="#1F2A2E" opacity=".1"/>
+      <rect x="16" y="44" width="8" height="42" fill="#1E4448" opacity=".5"/>
+      <path d="M16 44 l4 -16 l4 16 z" fill="#C0593B" opacity=".7"/>
+    </g>
+    <!-- modern Nordhavn towers -->
+    <g transform="translate(600,0)">
+      <rect x="0" y="58" width="22" height="76" fill="#2E5E63" opacity=".22"/>
+      <rect x="28" y="44" width="22" height="90" fill="#2E5E63" opacity=".32"/>
+      <rect x="56" y="66" width="22" height="68" fill="#2E5E63" opacity=".18"/>
+      <!-- windows -->
+      <g fill="#FBF8F2" opacity=".5">
+        <rect x="4" y="64" width="4" height="4"/><rect x="12" y="64" width="4" height="4"/>
+        <rect x="4" y="74" width="4" height="4"/><rect x="12" y="74" width="4" height="4"/>
+        <rect x="32" y="50" width="4" height="4"/><rect x="40" y="50" width="4" height="4"/>
+        <rect x="32" y="60" width="4" height="4"/><rect x="40" y="60" width="4" height="4"/>
+      </g>
+    </g>
+    <!-- a little bike -->
+    <g transform="translate(230,108)" stroke="#1E4448" stroke-width="2.4" fill="none">
+      <circle cx="0" cy="14" r="11"/>
+      <circle cx="34" cy="14" r="11"/>
+      <path d="M0 14 l12 -16 h12 M12 -2 l10 16 M12 -2 l-4 0" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</header>
+
+<div class="wrap">
+
+  <!-- OVERVIEW MAP -->
+  <section class="overview">
+    <h2>Les cinq quartiers d'un coup d'œil</h2>
+    <p class="lede">Cliquez sur un repère pour voir le quartier. ⛪ marque le lieu du baptême d'Elliot ; on habite à Nordhavn (en haut à droite).</p>
+    <div id="map-overview"></div>
+  </section>
+
+  <div class="reco">
+    <span class="pin">📍</span>
+    <div>
+      <h2>Notre conseil : visez Indre By</h2>
+      <p>Le centre vous met au cœur de tout, à distance de marche des sites, avec un <strong>accès direct vers nous à Nordhavn</strong>. Mais chaque quartier ci-dessous a son charme — choisissez selon votre humeur.</p>
+    </div>
+  </div>
+
+  <!-- INDRE BY -->
+  <section class="hood is-pick" id="indreby">
+    <div class="hood-head">
+      <span class="hood-num">01</span>
+      <h2>Indre By</h2>
+      <span class="tag">Notre préféré pour vous</span>
+    </div>
+    <div class="hood-illu">
+      <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="120" fill="#FBF8F2"/>
+        <rect x="0" y="92" width="600" height="28" fill="#2E5E63" opacity=".12"/>
+        <g>
+          <rect x="40" y="44" width="30" height="48" fill="#C0593B"/>
+          <rect x="70" y="36" width="30" height="56" fill="#D89A4E"/>
+          <rect x="100" y="48" width="30" height="44" fill="#2E5E63"/>
+          <rect x="130" y="40" width="30" height="52" fill="#7A8B6F"/>
+          <rect x="160" y="46" width="30" height="46" fill="#C0593B" opacity=".8"/>
+          <path d="M40 44l15-13 15 13z" fill="#1E4448" opacity=".6"/>
+          <path d="M70 36l15-13 15 13z" fill="#1E4448" opacity=".6"/>
+          <path d="M100 48l15-13 15 13z" fill="#1E4448" opacity=".6"/>
+          <path d="M130 40l15-13 15 13z" fill="#1E4448" opacity=".6"/>
+          <path d="M160 46l15-13 15 13z" fill="#1E4448" opacity=".6"/>
+        </g>
+        <!-- boats -->
+        <g stroke="#1E4448" stroke-width="2" fill="none" opacity=".5">
+          <path d="M240 96 q15 8 30 0 z" fill="#1E4448" opacity=".3"/>
+          <path d="M255 96 v-22" /><path d="M255 78 l16 8 l-16 6z" fill="#C0593B" opacity=".6" stroke="none"/>
+        </g>
+        <!-- marble dome -->
+        <g transform="translate(420,18)">
+          <path d="M0 74 a30 38 0 0 1 60 0z" fill="#2E5E63" opacity=".7"/>
+          <rect x="27" y="0" width="6" height="22" fill="#1E4448"/>
+          <circle cx="30" cy="-2" r="4" fill="#D89A4E"/>
+        </g>
+      </svg>
+    </div>
+    <p class="vibe"><span class="lead">Le cœur historique.</span> Les maisons colorées de Nyhavn, les rues piétonnes, les palais, les canaux et les restos. Animé et central — le plus pratique pour tout faire à pied.</p>
+    <div class="corner">
+      <div class="label">◆ Le coin à viser</div>
+      <p>Autour de <strong>Kongens Nytorv</strong> (la grande place royale, Nyhavn juste à côté), <strong>Nørreport</strong> (le hub transports, ultra-pratique) ou <strong>Marmorkirken</strong> (l'église de marbre, élégant et calme tout en restant central). Les trois sont parfaits.</p>
+    </div>
+    <div class="hood-map" id="map-indreby"></div>
+    <div class="legend"><span><i class="dot poi"></i>Point d'intérêt</span><span><i class="dot hotel"></i>Hôtel suggéré</span></div>
+    <div class="stays">
+      <div class="stay budget"><span class="price">Pas cher <span class="euro">€<span class="off">€€</span></span></span><span class="name">Wakeup Borgergade</span><span class="desc">Moderne et central. Chambres petites mais impeccables pour le prix.</span><span class="ppn">≈ 110–160 € / nuit</span></div>
+      <div class="stay mid"><span class="price">Moyen <span class="euro">€€<span class="off">€</span></span></span><span class="name">Hotel SKT. Annæ</span><span class="desc">Boutique-hôtel charmant, à deux pas de Nyhavn et Marmorkirken.</span><span class="ppn">≈ 170–240 € / nuit</span></div>
+      <div class="stay high"><span class="price">Luxe <span class="euro">€€€</span></span><span class="name">Admiral Hotel</span><span class="desc">Ancien entrepôt classé sur le port, poutres d'époque, à côté de Nyhavn. Ou le 71 Nyhavn, dans le même esprit, au bord de l'eau.</span><span class="ppn">≈ 250–380 € / nuit</span></div>
+    </div>
+    <div class="bnb">
+      <div class="label">🏠 Airbnb · les rues à viser</div>
+      <p>Autour de <strong>Borgergade</strong>, <strong>Store Kongensgade</strong> et <strong>Bredgade</strong> (quartier de Marmorkirken) : appartements classiques, à 5 min à pied du baptême. Ou côté <strong>Gothersgade</strong> / <strong>Nørreport</strong> pour le côté pratique des transports.</p>
+      <span class="range">≈ 160–270 € / nuit (25–30 août)</span>
+    </div>
+  </section>
+
+  <!-- NORDHAVN -->
+  <section class="hood" id="nordhavn">
+    <div class="hood-head">
+      <span class="hood-num">02</span>
+      <h2>Nordhavn</h2>
+      <span class="tag">Notre quartier</span>
+    </div>
+    <div class="hood-illu">
+      <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="120" fill="#FBF8F2"/>
+        <rect x="0" y="96" width="600" height="24" fill="#2E5E63" opacity=".16"/>
+        <!-- modern towers -->
+        <g>
+          <rect x="60" y="40" width="40" height="56" fill="#2E5E63" opacity=".3"/>
+          <rect x="108" y="28" width="40" height="68" fill="#2E5E63" opacity=".42"/>
+          <rect x="156" y="52" width="40" height="44" fill="#2E5E63" opacity=".22"/>
+          <g fill="#FBF8F2" opacity=".55">
+            <rect x="68" y="48" width="6" height="6"/><rect x="82" y="48" width="6" height="6"/>
+            <rect x="68" y="62" width="6" height="6"/><rect x="82" y="62" width="6" height="6"/>
+            <rect x="116" y="36" width="6" height="6"/><rect x="130" y="36" width="6" height="6"/>
+            <rect x="116" y="50" width="6" height="6"/><rect x="130" y="50" width="6" height="6"/>
+            <rect x="116" y="64" width="6" height="6"/><rect x="130" y="64" width="6" height="6"/>
+          </g>
+        </g>
+        <!-- crane (The Krane vibe) -->
+        <g stroke="#C0593B" stroke-width="3" fill="none" opacity=".75">
+          <path d="M360 96 v-52 h44"/>
+          <path d="M404 44 l-10 12"/>
+        </g>
+        <!-- sailboat -->
+        <g transform="translate(470,52)">
+          <path d="M0 44 q24 12 48 0 z" fill="#1E4448" opacity=".35"/>
+          <path d="M24 44 v-40" stroke="#1E4448" stroke-width="2"/>
+          <path d="M24 6 l22 30 h-22z" fill="#D89A4E" opacity=".6"/>
+        </g>
+      </svg>
+    </div>
+    <p class="vibe"><span class="lead">Le port réinventé.</span> Ancien port industriel devenu quartier ultra-moderne au bord de l'eau. Calme, familial, design, balades sur les quais et baignade en été. Métro rapide vers le centre et l'aéroport.</p>
+    <div class="corner">
+      <div class="label">◆ Le coin à viser</div>
+      <p>Autour d'<strong>Århusgade</strong> — le cœur vivant de Nordhavn, avec ses cafés, restos et commerces. Et c'est là qu'on est le plus proches de vous.</p>
+    </div>
+    <div class="hood-map" id="map-nordhavn"></div>
+    <div class="legend"><span><i class="dot poi"></i>Point d'intérêt</span><span><i class="dot hotel"></i>Hôtel suggéré</span></div>
+    <div class="stays">
+      <div class="stay mid"><span class="price">Moyen <span class="euro">€€<span class="off">€</span></span></span><span class="name">Hotel Frihavnen</span><span class="desc">Récent, design, calme, métro à 2 min. Petite adresse charmante (4,8/5).</span><span class="ppn">≈ 160–220 € / nuit</span></div>
+      <div class="stay high"><span class="price">Plus cher <span class="euro">€€€</span></span><span class="name">STAY Nordhavn</span><span class="desc">Appart-hôtel spacieux avec cuisine. Parfait en famille (4,7/5).</span><span class="ppn">≈ 200–300 € / nuit</span></div>
+      <div class="stay high"><span class="price">Design <span class="euro">€€<span class="off">€</span></span></span><span class="name">Audo House</span><span class="desc">Maison-galerie design ultra-épurée, pour les amateurs de déco scandinave.</span><span class="ppn">≈ 280–400 € / nuit</span></div>
+    </div>
+    <div class="bnb">
+      <div class="label">🏠 Airbnb · les rues à viser</div>
+      <p>Autour d'<strong>Århusgade</strong>, <strong>Sundkrogsgade</strong> et <strong>Helsinkigade</strong> : appartements neufs et lumineux au bord de l'eau, souvent avec balcon. C'est le coin le plus proche de chez nous.</p>
+      <span class="range">≈ 175–295 € / nuit (25–30 août)</span>
+    </div>
+  </section>
+
+  <!-- ØSTERBRO -->
+  <section class="hood" id="osterbro">
+    <div class="hood-head">
+      <span class="hood-num">03</span>
+      <h2>Østerbro</h2>
+      <span class="tag">Résidentiel chic</span>
+    </div>
+    <div class="hood-illu">
+      <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="120" fill="#FBF8F2"/>
+        <rect x="0" y="96" width="600" height="24" fill="#7A8B6F" opacity=".22"/>
+        <!-- trees / park -->
+        <g>
+          <circle cx="90" cy="70" r="26" fill="#7A8B6F" opacity=".55"/>
+          <rect x="86" y="70" width="8" height="26" fill="#1E4448" opacity=".4"/>
+          <circle cx="150" cy="78" r="20" fill="#7A8B6F" opacity=".45"/>
+          <rect x="146" y="78" width="7" height="20" fill="#1E4448" opacity=".4"/>
+        </g>
+        <!-- townhouses -->
+        <g>
+          <rect x="240" y="50" width="34" height="46" fill="#D89A4E" opacity=".85"/>
+          <rect x="274" y="46" width="34" height="50" fill="#C0593B" opacity=".8"/>
+          <rect x="308" y="54" width="34" height="42" fill="#2E5E63" opacity=".7"/>
+          <path d="M240 50l17-12 17 12z" fill="#1E4448" opacity=".55"/>
+          <path d="M274 46l17-12 17 12z" fill="#1E4448" opacity=".55"/>
+          <path d="M308 54l17-12 17 12z" fill="#1E4448" opacity=".55"/>
+        </g>
+        <!-- café terrace umbrellas (Bopa Plads) -->
+        <g transform="translate(430,58)">
+          <path d="M0 38 v-20" stroke="#1E4448" stroke-width="2"/>
+          <path d="M-16 18 a16 16 0 0 1 32 0z" fill="#C0593B" opacity=".7"/>
+          <path d="M50 38 v-20" stroke="#1E4448" stroke-width="2"/>
+          <path d="M34 18 a16 16 0 0 1 32 0z" fill="#D89A4E" opacity=".7"/>
+        </g>
+      </svg>
+    </div>
+    <p class="vibe"><span class="lead">Bourgeois et tranquille.</span> Familles avec poussettes, beaux parcs (Fælledparken), cafés sympas, le lac. Pile entre Nordhavn et le centre.</p>
+    <div class="corner">
+      <div class="label">◆ Le coin à viser</div>
+      <p>Autour de <strong>Bopa Plads</strong> — une place adorable entourée de cafés et terrasses, vivante le soir mais dans un cadre résidentiel paisible. Le meilleur d'Østerbro.</p>
+    </div>
+    <div class="hood-map" id="map-osterbro"></div>
+    <div class="legend"><span><i class="dot poi"></i>Point d'intérêt</span><span><i class="dot hotel"></i>Hôtel suggéré</span></div>
+    <div class="stays">
+      <div class="stay budget"><span class="price">Pépite <span class="euro">€<span class="off">€€</span></span></span><span class="name">Rye115 Hotel</span><span class="desc">Petit B&B cosy et stylé, excellent rapport qualité-prix.</span><span class="ppn">≈ 120–170 € / nuit</span></div>
+      <div class="stay mid"><span class="price">Moyen <span class="euro">€€<span class="off">€</span></span></span><span class="name">Bob W Østerbro</span><span class="desc">Studios avec kitchenette, très bien notés (4,7/5), proche métro.</span><span class="ppn">≈ 150–210 € / nuit</span></div>
+      <div class="stay high"><span class="price">Plus cher <span class="euro">€€€</span></span><span class="name">Babette Guldsmeden</span><span class="desc">Hôtel bohème-chic avec spa.</span><span class="ppn">≈ 200–290 € / nuit</span></div>
+    </div>
+    <div class="bnb">
+      <div class="label">🏠 Airbnb · les rues à viser</div>
+      <p>Autour de <strong>Bopa Plads</strong>, <strong>Rosenvængets Allé</strong> et <strong>Østerbrogade</strong> : beaux appartements familiaux dans un quartier calme, proche du parc et des cafés.</p>
+      <span class="range">≈ 150–240 € / nuit (25–30 août)</span>
+    </div>
+  </section>
+
+  <!-- NØRREBRO -->
+  <section class="hood" id="norrebro">
+    <div class="hood-head">
+      <span class="hood-num">04</span>
+      <h2>Nørrebro</h2>
+      <span class="tag">Branché &amp; cosmopolite</span>
+    </div>
+    <div class="hood-illu">
+      <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="120" fill="#FBF8F2"/>
+        <rect x="0" y="96" width="600" height="24" fill="#C0593B" opacity=".14"/>
+        <!-- eclectic facades -->
+        <g>
+          <rect x="50" y="44" width="28" height="52" fill="#2E5E63" opacity=".75"/>
+          <rect x="78" y="52" width="28" height="44" fill="#D89A4E" opacity=".85"/>
+          <rect x="106" y="38" width="28" height="58" fill="#C0593B" opacity=".8"/>
+          <rect x="134" y="50" width="28" height="46" fill="#7A8B6F" opacity=".7"/>
+          <!-- string lights -->
+          <path d="M50 40 q56 20 112 0" stroke="#1E4448" stroke-width="1.5" fill="none" opacity=".5"/>
+          <g fill="#D89A4E"><circle cx="72" cy="46" r="2.5"/><circle cx="100" cy="50" r="2.5"/><circle cx="128" cy="46" r="2.5"/></g>
+        </g>
+        <!-- street food cart -->
+        <g transform="translate(300,60)">
+          <rect x="0" y="14" width="54" height="22" fill="#1E4448" opacity=".7"/>
+          <path d="M-4 14 h62 l-8 -12 h-46z" fill="#C0593B" opacity=".75"/>
+          <circle cx="12" cy="40" r="6" fill="#1E4448"/><circle cx="42" cy="40" r="6" fill="#1E4448"/>
+        </g>
+        <!-- bikes -->
+        <g transform="translate(440,72)" stroke="#1E4448" stroke-width="2.4" fill="none" opacity=".7">
+          <circle cx="0" cy="14" r="11"/><circle cx="34" cy="14" r="11"/>
+          <path d="M0 14 l12 -16 h12 M12 -2 l10 16" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <p class="vibe"><span class="lead">Le plus jeune et vivant.</span> Street food, bars, friperies, le marché de Jægersborggade. Un peu plus brut, beaucoup d'ambiance.</p>
+    <div class="corner">
+      <div class="label">◆ Le coin à viser</div>
+      <p>Autour de <strong>Sankt Hans Torv</strong> (jolie place animée et très « hygge ») et <strong>Ravnsborggade</strong> (rue branchée pleine de bars, brocantes et restos). Le Nørrebro charmant, idéal pour sortir.</p>
+    </div>
+    <div class="hood-map" id="map-norrebro"></div>
+    <div class="legend"><span><i class="dot poi"></i>Point d'intérêt</span><span><i class="dot hotel"></i>Hôtel suggéré</span></div>
+    <div class="stays">
+      <div class="stay budget"><span class="price">Pas cher <span class="euro">€<span class="off">€€</span></span></span><span class="name">Sleep in Heaven</span><span class="desc">Auberge sympa. Ou a&amp;o Hostel pour les chambres familiales.</span><span class="ppn">≈ 70–120 € / nuit</span></div>
+      <div class="stay mid"><span class="price">Moyen <span class="euro">€€<span class="off">€</span></span></span><span class="name">Hotel Hans</span><span class="desc">Par Brøchner Hotels : récent, design, super petit-déj bio et happy hour offert (4,6/5).</span><span class="ppn">≈ 150–210 € / nuit</span></div>
+      <div class="stay high"><span class="price">Plus cher <span class="euro">€€€</span></span><span class="name">Numa Nørrebro</span><span class="desc">Appartements design avec cuisine, nickel pour familles.</span><span class="ppn">≈ 170–250 € / nuit</span></div>
+    </div>
+    <div class="bnb">
+      <div class="label">🏠 Airbnb · les rues à viser</div>
+      <p>Autour de <strong>Sankt Hans Torv</strong>, <strong>Ravnsborggade</strong> et <strong>Elmegade</strong> : appartements pleins de caractère au cœur de l'ambiance, bars et cafés en bas de chez soi. Souvent les meilleurs prix de la ville.</p>
+      <span class="range">≈ 120–215 € / nuit (25–30 août)</span>
+    </div>
+  </section>
+
+  <!-- FREDERIKSBERG -->
+  <section class="hood" id="frederiksberg">
+    <div class="hood-head">
+      <span class="hood-num">05</span>
+      <h2>Frederiksberg</h2>
+      <span class="tag">Élégant &amp; verdoyant</span>
+    </div>
+    <div class="hood-illu">
+      <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="120" fill="#FBF8F2"/>
+        <rect x="0" y="96" width="600" height="24" fill="#7A8B6F" opacity=".2"/>
+        <!-- grand tree-lined avenue -->
+        <g>
+          <circle cx="70" cy="64" r="30" fill="#7A8B6F" opacity=".5"/>
+          <rect x="65" y="64" width="10" height="32" fill="#1E4448" opacity=".4"/>
+          <circle cx="140" cy="64" r="30" fill="#7A8B6F" opacity=".45"/>
+          <rect x="135" y="64" width="10" height="32" fill="#1E4448" opacity=".4"/>
+        </g>
+        <!-- elegant facade -->
+        <g>
+          <rect x="250" y="42" width="120" height="54" fill="#D89A4E" opacity=".4"/>
+          <g fill="#1E4448" opacity=".3">
+            <rect x="262" y="52" width="10" height="16"/><rect x="284" y="52" width="10" height="16"/>
+            <rect x="306" y="52" width="10" height="16"/><rect x="328" y="52" width="10" height="16"/>
+            <rect x="350" y="52" width="10" height="16"/>
+          </g>
+          <path d="M250 42 h120 l-10 -14 h-100z" fill="#1E4448" opacity=".45"/>
+        </g>
+        <!-- French-street awning (Værnedamsvej) -->
+        <g transform="translate(450,56)">
+          <rect x="0" y="20" width="80" height="20" fill="#2E5E63" opacity=".7"/>
+          <path d="M0 20 h80 v-8 q-40 -10 -80 0z" fill="#C0593B" opacity=".75"/>
+        </g>
+      </svg>
+    </div>
+    <p class="vibe"><span class="lead">Une ambiance parisienne.</span> Commune chic accolée au centre, avenues bordées d'arbres, grand parc (Frederiksberg Have), atmosphère bourgeoise et raffinée. Calme et très agréable.</p>
+    <div class="corner">
+      <div class="label">◆ Le coin à viser</div>
+      <p><strong>Værnedamsvej</strong> — surnommée « la petite rue française » de Copenhague : épiceries fines, fromagers, cafés et boutiques. Charmante et gourmande, à la frontière avec Vesterbro.</p>
+    </div>
+    <div class="hood-map" id="map-frederiksberg"></div>
+    <div class="legend"><span><i class="dot poi"></i>Point d'intérêt</span><span><i class="dot hotel"></i>Hôtel suggéré</span></div>
+    <div class="stays">
+      <div class="stay budget"><span class="price">Pas cher <span class="euro">€<span class="off">€€</span></span></span><span class="name">Cabinn Scandinavia</span><span class="desc">Basique et fonctionnel, chambres petites mais bien placé.</span><span class="ppn">≈ 90–140 € / nuit</span></div>
+      <div class="stay mid"><span class="price">Moyen <span class="euro">€€<span class="off">€</span></span></span><span class="name">Hotel Sct. Thomas</span><span class="desc">Sympa, proche de Værnedamsvej, quartier de cafés.</span><span class="ppn">≈ 130–190 € / nuit</span></div>
+      <div class="stay high"><span class="price">Plus cher <span class="euro">€€€</span></span><span class="name">Scandic Falkoner</span><span class="desc">Grand hôtel confortable au thème cinéma, près du métro.</span><span class="ppn">≈ 160–230 € / nuit</span></div>
+    </div>
+    <div class="bnb">
+      <div class="label">🏠 Airbnb · les rues à viser</div>
+      <p>Autour de <strong>Værnedamsvej</strong>, <strong>Gammel Kongevej</strong> et <strong>Frederiksberg Allé</strong> : appartements bourgeois spacieux dans de beaux immeubles anciens, ambiance résidentielle et verte.</p>
+      <span class="range">≈ 135–230 € / nuit (25–30 août)</span>
+    </div>
+  </section>
+
+  <!-- AIRBNB NOTE -->
+  <section class="airbnb">
+    <h2>À propos de l'Airbnb 🏠</h2>
+    <p>Vous trouverez un encart Airbnb sous chaque quartier, avec les rues à privilégier. C'est souvent le meilleur choix en famille ou en groupe : appartements spacieux, et une cuisine fait vraiment baisser la note vu le prix des restos. <strong>Réservez vite</strong> — fin août reste une période chargée.</p>
+    <p style="margin-top:12px;font-size:.88rem;color:var(--slate)">Toutes les fourchettes de prix (hôtels et Airbnb) sont des estimations par nuit pour le 25→30 août, à titre de repère seulement. Fin août étant une période chargée, comptez plutôt le haut de la fourchette. Les prix réels dépendent du logement et du nombre de voyageurs — à vérifier au moment de réserver.</p>
+  </section>
+
+</div>
+
+<footer>
+  <p>On a hâte de vous voir <span class="heart">♥</span></p>
+  <p class="small">À très vite à Copenhague</p>
+</footer>
+
+<script>
+function initMaps(){
+  const SEA='#2E5E63', RUST='#C0593B';
+  function pin(color){
+    return L.divIcon({
+      className:'',
+      html:`<div style="width:16px;height:16px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);border:2px solid #FBF8F2;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>`,
+      iconSize:[16,16], iconAnchor:[8,16], popupAnchor:[0,-16]
+    });
+  }
+  const TILES='https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  const ATTR='&copy; OpenStreetMap, &copy; CARTO';
+  const OSM='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+  // Ajoute les tuiles CARTO ; si elles échouent à charger, bascule sur OSM
+  function tile(map){
+    var layer=L.tileLayer(TILES,{attribution:ATTR,maxZoom:19});
+    var failed=false;
+    layer.on('tileerror',function(){
+      if(failed) return; failed=true;
+      map.removeLayer(layer);
+      L.tileLayer(OSM,{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(map);
+    });
+    layer.addTo(map);
+  }
+
+  function addMarkers(map, items){
+    items.forEach(it=>{
+      const icon = pin(it.k==='hotel'?RUST:SEA);
+      const kind = it.k==='hotel'?'Hôtel':'À voir';
+      const cls = it.k==='hotel'?'hotel':'poi';
+      L.marker([it.lat,it.lng],{icon}).addTo(map)
+        .bindPopup(`<span class="pop-kind ${cls}">${kind}</span><br><b>${it.n}</b>${it.d?'<br>'+it.d:''}`);
+    });
+  }
+
+  // ---- OVERVIEW ----
+  const ov = L.map('map-overview',{scrollWheelZoom:false}).setView([55.690,12.565],12.3);
+  tile(ov);
+  const hoods=[
+    {n:'Indre By — le centre',lat:55.6805,lng:12.5860,d:'Notre conseil',k:'poi'},
+    {n:'Nordhavn — notre quartier',lat:55.7073,lng:12.5932,d:'On habite ici',k:'hotel'},
+    {n:'Østerbro',lat:55.7052,lng:12.5813,d:'Résidentiel chic',k:'poi'},
+    {n:'Nørrebro',lat:55.6907,lng:12.5609,d:'Branché',k:'poi'},
+    {n:'Frederiksberg',lat:55.6737,lng:12.5499,d:'Élégant & vert',k:'poi'}
+  ];
+  hoods.forEach(h=>{
+    const big=L.divIcon({className:'',html:`<div style="white-space:nowrap"><div style="width:18px;height:18px;border-radius:50% 50% 50% 0;background:${h.k==='hotel'?RUST:SEA};transform:rotate(-45deg);border:2px solid #FBF8F2;box-shadow:0 1px 4px rgba(0,0,0,.35);margin:0 auto"></div></div>`,iconSize:[18,18],iconAnchor:[9,18],popupAnchor:[0,-18]});
+    L.marker([h.lat,h.lng],{icon:big}).addTo(ov).bindPopup(`<b>${h.n}</b><br>${h.d}`);
+  });
+
+  // ⛪ Lieu du baptême d'Elliot — repère mis en avant
+  const baptIcon=L.divIcon({
+    className:'',
+    html:`<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#D89A4E;border:3px solid #FBF8F2;box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:18px;line-height:1">⛪</div>`,
+    iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-18]
+  });
+  L.marker([55.6862,12.5921],{icon:baptIcon,zIndexOffset:1000}).addTo(ov)
+    .bindPopup('<span class="pop-kind" style="color:#B8842F">★ Le baptême d\'Elliot</span><br><b>Cathédrale St. Ansgar</b><br>Bredgade 64 · Indre By')
+    .openPopup();
+
+  // ---- INDRE BY ----
+  const m1=L.map('map-indreby',{scrollWheelZoom:false}).setView([55.6818,12.585],14.4);
+  tile(m1);
+  addMarkers(m1,[
+    {n:'Kongens Nytorv',d:'Place royale + Nyhavn',lat:55.6805,lng:12.5860,k:'poi'},
+    {n:'Nyhavn',d:'Le canal aux maisons colorées',lat:55.6798,lng:12.5913,k:'poi'},
+    {n:'Nørreport',d:'Hub transports',lat:55.6835,lng:12.5722,k:'poi'},
+    {n:'Marmorkirken',d:'L\'église de marbre',lat:55.6851,lng:12.5896,k:'poi'},
+    {n:'Wakeup Borgergade',d:'Pas cher',lat:55.6831,lng:12.5842,k:'hotel'},
+    {n:'Hotel SKT. Annæ',d:'Moyen',lat:55.6812,lng:12.5917,k:'hotel'},
+    {n:'Admiral Hotel',d:'Luxe — sur le port',lat:55.6817,lng:12.5939,k:'hotel'},
+    {n:'71 Nyhavn Hotel',d:'Luxe — au bord de l\'eau',lat:55.6794,lng:12.5936,k:'hotel'}
+  ]);
+
+  // ---- NORDHAVN ----
+  const m2=L.map('map-nordhavn',{scrollWheelZoom:false}).setView([55.7080,12.594],14.6);
+  tile(m2);
+  addMarkers(m2,[
+    {n:'Århusgade',d:'Le cœur vivant de Nordhavn',lat:55.7073,lng:12.5932,k:'poi'},
+    {n:'STAY Nordhavn',d:'Plus cher — appart-hôtel',lat:55.7092,lng:12.5944,k:'hotel'},
+    {n:'Hotel Frihavnen',d:'Moyen',lat:55.7069,lng:12.5928,k:'hotel'},
+    {n:'Audo House',d:'Design',lat:55.7075,lng:12.5944,k:'hotel'}
+  ]);
+
+  // ---- ØSTERBRO ----
+  const m3=L.map('map-osterbro',{scrollWheelZoom:false}).setView([55.7035,12.575],14.3);
+  tile(m3);
+  addMarkers(m3,[
+    {n:'Bopa Plads',d:'Place aux cafés et terrasses',lat:55.7052,lng:12.5813,k:'poi'},
+    {n:'Fælledparken',d:'Le grand parc',lat:55.7018,lng:12.5679,k:'poi'},
+    {n:'Rye115 Hotel',d:'Pépite',lat:55.6977,lng:12.5763,k:'hotel'},
+    {n:'Bob W Østerbro',d:'Moyen — studios',lat:55.7076,lng:12.5587,k:'hotel'},
+    {n:'Babette Guldsmeden',d:'Plus cher',lat:55.6875,lng:12.5931,k:'hotel'}
+  ]);
+
+  // ---- NØRREBRO ----
+  const m4=L.map('map-norrebro',{scrollWheelZoom:false}).setView([55.6905,12.553],14.2);
+  tile(m4);
+  addMarkers(m4,[
+    {n:'Sankt Hans Torv',d:'Place animée et hygge',lat:55.6907,lng:12.5609,k:'poi'},
+    {n:'Ravnsborggade',d:'Rue branchée, bars & brocantes',lat:55.6889,lng:12.5624,k:'poi'},
+    {n:'Jægersborggade',d:'Boutiques & cafés créatifs',lat:55.6923,lng:12.5445,k:'poi'},
+    {n:'Sleep in Heaven',d:'Pas cher — auberge',lat:55.6868,lng:12.5507,k:'hotel'},
+    {n:'Hotel Hans',d:'Moyen — by Brøchner',lat:55.6848,lng:12.5526,k:'hotel'},
+    {n:'Numa Nørrebro',d:'Plus cher — apparts',lat:55.7028,lng:12.5359,k:'hotel'}
+  ]);
+
+  // ---- FREDERIKSBERG ----
+  const m5=L.map('map-frederiksberg',{scrollWheelZoom:false}).setView([55.6745,12.540],14.2);
+  tile(m5);
+  addMarkers(m5,[
+    {n:'Værnedamsvej',d:'La « petite rue française »',lat:55.6737,lng:12.5499,k:'poi'},
+    {n:'Frederiksberg Have',d:'Le grand jardin',lat:55.6748,lng:12.5255,k:'poi'},
+    {n:'Cabinn Scandinavia',d:'Pas cher',lat:55.6806,lng:12.5554,k:'hotel'},
+    {n:'Hotel Sct. Thomas',d:'Moyen — près de Værnedamsvej',lat:55.6729,lng:12.5482,k:'hotel'},
+    {n:'Scandic Falkoner',d:'Plus cher',lat:55.6797,lng:12.5332,k:'hotel'}
+  ]);
+
+  // fix tile sizing once visible
+  setTimeout(()=>{[ov,m1,m2,m3,m4,m5].forEach(m=>m.invalidateSize())},300);
+}
+
+// Charge la CSS Leaflet depuis le premier CDN qui répond
+(function loadCSS(){
+  var hrefs=[
+    'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
+    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+  ];
+  hrefs.forEach(function(h){
+    var l=document.createElement('link'); l.rel='stylesheet'; l.href=h; document.head.appendChild(l);
+  });
+})();
+
+// Charge le JS Leaflet en essayant plusieurs CDN à la suite
+(function loadLeaflet(){
+  if(window.L){ initMaps(); return; }
+  var cdns=[
+    'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+  ];
+  var i=0;
+  function tryNext(){
+    if(window.L){ initMaps(); return; }
+    if(i>=cdns.length){ showFallback(); return; }
+    var s=document.createElement('script');
+    s.src=cdns[i++];
+    s.onload=function(){ window.L ? initMaps() : tryNext(); };
+    s.onerror=tryNext;
+    document.head.appendChild(s);
+  }
+  function showFallback(){
+    document.querySelectorAll('#map-overview,.hood-map').forEach(function(el){
+      el.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5A6B6E;font-size:.9rem;text-align:center;padding:20px">Carte indisponible ici — ouvrez le fichier dans un navigateur classique pour l\'afficher.</div>';
+    });
+  }
+  tryNext();
+})();
+</script>
+</body>
+</html>
